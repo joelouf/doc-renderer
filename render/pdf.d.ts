@@ -5,8 +5,6 @@
  * @version 1.0.0
  */
 
-/// <reference types="node" />
-
 import type { DocumentLayout, ParsedFont } from '../core/types.js';
 
 /**
@@ -14,9 +12,9 @@ import type { DocumentLayout, ParsedFont } from '../core/types.js';
  *
  * @param layout - Pre-computed document layout from `computeLayout()`.
  * @param fonts - Parsed fonts keyed by name (e.g., { regular: ..., bold: ... }).
- * @returns - Complete PDF file as a Node.js Buffer.
+ * @returns - Complete PDF file as a buffer (Node.js Buffer, which extends Uint8Array).
  */
 export declare function renderToPdf(
     layout: DocumentLayout,
     fonts: Record<string, ParsedFont>
-): Buffer;
+): Uint8Array;
