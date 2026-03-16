@@ -1,6 +1,6 @@
 {
     "name": "@joelouf/doc-renderer",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "description": "A modular, zero-dependency document layout engine with dual rendering backends for browser preview and file generation.",
     "type": "module",
     "main": "index.js",
