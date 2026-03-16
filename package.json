@@ -1,0 +1,58 @@
+{
+    "name": "@joelouf/doc-renderer",
+    "version": "1.0.0",
+    "description": "A modular, zero-dependency document layout engine with dual rendering backends for browser preview and file generation.",
+    "type": "module",
+    "main": "index.js",
+    "module": "index.js",
+    "types": "index.d.ts",
+    "exports": {
+        ".": {
+            "import": "./index.js",
+            "types": "./index.d.ts"
+        },
+        "./core": {
+            "import": "./core/index.js",
+            "types": "./core/index.d.ts"
+        },
+        "./render/canvas": {
+            "import": "./render/canvas.js",
+            "types": "./render/canvas.d.ts"
+        },
+        "./render/pdf": {
+            "import": "./render/pdf.js",
+            "types": "./render/pdf.d.ts"
+        }
+    },
+    "files": [
+        "index.js",
+        "index.d.ts",
+        "core/",
+        "render/"
+    ],
+    "keywords": [
+        "document-renderer",
+        "pdf-generator",
+        "layout-engine",
+        "canvas-renderer",
+        "zero-dependencies",
+        "font-parser",
+        "ttf-parser",
+        "print-preview",
+        "business-documents"
+    ],
+    "author": "joelouf",
+    "license": "MIT",
+    "repository": {
+        "type": "git",
+        "url": "https://github.com/joelouf/doc-renderer.git"
+    },
+    "homepage": "https://github.com/joelouf/doc-renderer#readme",
+    "bugs": {
+        "url": "https://github.com/joelouf/doc-renderer/issues"
+    },
+    "engines": {
+        "node": ">=18"
+    },
+    "sideEffects": false
+}
