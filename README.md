@@ -141,6 +141,16 @@ All nodes are plain objects with a `type` discriminant. Builder functions filter
 | `spacer` | `spacer(height)` | Fixed vertical whitespace |
 | `fragment` | `fragment(children)` | Transparent grouping (no layout effect) |
 | `page` | `page(style, children, footer?)` | Page with size, margins, and optional absolute footer |
+| `absolute` | `absolute(position, child)` | Absolute positioning at exact page coordinates, outside normal flow |
+
+### Absolute positioning
+
+`absolute({ x?, right?, y?, bottom?, width }, child)` places a child at exact
+page coordinates in points, outside normal flow (it consumes no flow height).
+Provide exactly one of `x`/`right` and one of `y`/`bottom`; `right`/`bottom`
+anchor against the page edges, with `bottom` using the child's measured
+height. Useful for fixed-layout documents such as forms and checks.
+Layout throws if both or neither of a pair are set, or if `width` is not a finite number.
 
 ### Row Child Helpers
 

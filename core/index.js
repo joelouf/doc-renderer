@@ -1,5 +1,5 @@
 /**
- * Core module — document model, font parsing, measurement, and layout.
+ * Core module - document model, font parsing, measurement, and layout.
  *
  * @module core
  */
@@ -25,6 +25,7 @@ export {
     divider,
     spacer,
     fragment,
+    absolute,
     page,
     createDocument,
     col,
