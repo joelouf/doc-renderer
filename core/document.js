@@ -140,6 +140,20 @@ export function fragment(children) {
 }
 
 /**
+ * Create an absolutely positioned node.
+ * The child is measured within `position.width`, then placed at page coordinates.
+ * Provide exactly one of x/right and one of y/bottom.
+ * Consumes no flow height.
+ *
+ * @param {import('./types.js').AbsolutePosition} position
+ * @param {import('./types.js').DocumentNode} child
+ * @returns {import('./types.js').AbsoluteNode}
+ */
+export function absolute(position, child) {
+    return { type: 'absolute', position, child };
+}
+
+/**
  * Create a page node.
  *
  * @param {object} [style] - Page style (size, margins).

@@ -1,5 +1,5 @@
 /**
- * Core type definitions — TypeScript Declarations.
+ * Core type definitions - TypeScript Declarations.
  *
  * @module core/types
  * @version 1.0.0
@@ -148,6 +148,20 @@ export interface FragmentNode {
     children: DocumentNode[];
 }
 
+export interface AbsolutePosition {
+    x?: number;
+    right?: number;
+    y?: number;
+    bottom?: number;
+    width: number;
+}
+
+export interface AbsoluteNode {
+    type: 'absolute';
+    position: AbsolutePosition;
+    child: DocumentNode;
+}
+
 export type DocumentNode =
     | TextNode
     | StackNode
@@ -157,7 +171,8 @@ export type DocumentNode =
     | BoxNode
     | DividerNode
     | SpacerNode
-    | FragmentNode;
+    | FragmentNode
+    | AbsoluteNode;
 
 export interface PageNode {
     type: 'page';

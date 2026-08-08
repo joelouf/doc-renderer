@@ -3,7 +3,7 @@
  * Transforms a declarative document model into positioned draw commands.
  * Single-pass, top-to-bottom, deterministic.
  *
- * Input:  DocumentDef + Record<string, FontMetrics>
+ * Input: DocumentDef & Record<string, FontMetrics>
  * Output: DocumentLayout (PageLayout[])
  *
  * @module core/layout
@@ -86,6 +86,7 @@ function resolveWidths(items, parentWidth, gap) {
  * @typedef {Object} LayoutCtx
  * @property {import('./types.js').DrawCommand[]} commands - Accumulator for draw commands.
  * @property {Record<string, import('./types.js').FontMetrics>} metrics - Font metrics map.
+ * @property {{ width: number, height: number }} page - Page dimensions.
  */
 
 /**
@@ -188,7 +189,7 @@ function layoutRow(node, x, y, maxWidth, ctx) {
     for (let i = 0; i < node.children.length; i++) {
         const child = node.children[i].node;
         // Layout into a temporary command list to measure height.
-        const tempCtx = { commands: [], metrics: ctx.metrics };
+        const tempCtx = { commands: [], metrics: ctx.metrics, page: ctx.page };
         const h = layoutNode(child, cursorX, y, widths[i], tempCtx);
         heights.push({
             h,
@@ -442,7 +443,7 @@ function layoutBox(node, x, y, maxWidth, ctx) {
     const innerY = y + mt + pad.top;
 
     // Layout children to determine content height.
-    const tempCtx = { commands: [], metrics: ctx.metrics };
+    const tempCtx = { commands: [], metrics: ctx.metrics, page: ctx.page };
     let contentHeight = 0;
 
     for (let i = 0; i < node.children.length; i++) {
@@ -558,6 +559,74 @@ function layoutFragment(node, x, y, maxWidth, ctx) {
 }
 
 /**
+ * Throw unless exactly one of a position's two axis fields is set (e.g., "x" and "right").
+ * Both present or both absent is ambiguous.
+ * Silently preferring one over the other would misplace print-exact content with no signal to the caller.
+ *
+ * @param {import('./types.js').AbsolutePosition} position
+ * @param {'x' | 'y'} primary
+ * @param {'right' | 'bottom'} fallback
+ * @returns {void}
+ */
+function assertExactlyOne(position, primary, fallback) {
+    const hasPrimary = position[primary] !== undefined;
+    const hasFallback = position[fallback] !== undefined;
+    if (hasPrimary && hasFallback) {
+        throw new Error(
+            `absolute() position must set only one of "${primary}" or "${fallback}", not both. Remove one.`
+        );
+    }
+    if (!hasPrimary && !hasFallback) {
+        throw new Error(
+            `absolute() position must set one of "${primary}" or "${fallback}". Add one.`
+        );
+    }
+}
+
+/**
+ * Validate an absolute position before it is used to place a node.
+ * Exactly one of x/right, exactly one of y/bottom, and a finite width.
+ *
+ * @param {import('./types.js').AbsolutePosition} position
+ * @returns {void}
+ */
+function assertAbsolutePosition(position) {
+    assertExactlyOne(position, 'x', 'right');
+    assertExactlyOne(position, 'y', 'bottom');
+    if (!Number.isFinite(position.width)) {
+        throw new Error(
+            `absolute() position.width must be a finite number, got ${JSON.stringify(position.width)}. Set position.width to the box's width in points.`
+        );
+    }
+}
+
+/**
+ * Layout an absolutely positioned node.
+ * Measure the child in a throwaway ctx, resolve page coordinates, lay out again into the real ctx.
+ * Returns 0 so flow never advances.
+ *
+ * @param {import('./types.js').AbsoluteNode} node
+ * @param {LayoutCtx} ctx
+ * @returns {number}
+ */
+function layoutAbsolute(node, ctx) {
+    const { position } = node;
+    assertAbsolutePosition(position);
+    const measureCtx = { commands: [], metrics: ctx.metrics, page: ctx.page };
+    const height = layoutNode(node.child, 0, 0, position.width, measureCtx);
+    const x =
+        position.x !== undefined
+            ? position.x
+            : ctx.page.width - position.right - position.width;
+    const y =
+        position.y !== undefined
+            ? position.y
+            : ctx.page.height - position.bottom - height;
+    layoutNode(node.child, x, y, position.width, ctx);
+    return 0;
+}
+
+/**
  * Layout a single document node (dispatch by type).
  *
  * @param {import('./types.js').DocumentNode} node
@@ -587,6 +656,8 @@ function layoutNode(node, x, y, maxWidth, ctx) {
             return layoutSpacer(node);
         case 'fragment':
             return layoutFragment(node, x, y, maxWidth, ctx);
+        case 'absolute':
+            return layoutAbsolute(node, ctx);
         default:
             return 0;
     }
@@ -633,7 +704,11 @@ export function computeLayout(doc, metrics) {
         const contentWidth = size.width - margins.left - margins.right;
         const contentHeight = size.height - margins.top - margins.bottom;
 
-        const ctx = { commands: [], metrics };
+        const ctx = {
+            commands: [],
+            metrics,
+            page: { width: size.width, height: size.height }
+        };
 
         // Layout main content.
         let cursorY = contentY;
@@ -645,7 +720,11 @@ export function computeLayout(doc, metrics) {
         // Layout footer at absolute bottom.
         if (pageNode.footer) {
             // Measure footer height first.
-            const footerMeasureCtx = { commands: [], metrics };
+            const footerMeasureCtx = {
+                commands: [],
+                metrics,
+                page: { width: size.width, height: size.height }
+            };
             const footerHeight = layoutNode(
                 pageNode.footer,
                 contentX,

@@ -1,6 +1,6 @@
 {
     "name": "@joelouf/doc-renderer",
-    "version": "1.0.1",
+    "version": "1.1.0",
     "description": "A modular, zero-dependency document layout engine with dual rendering backends for browser preview and file generation.",
     "type": "module",
     "main": "index.js",
@@ -30,6 +30,9 @@
         "core/",
         "render/"
     ],
+    "scripts": {
+        "test": "node --test test/*.test.js"
+    },
     "keywords": [
         "document-renderer",
         "pdf-generator",
@@ -54,5 +57,8 @@
     "engines": {
         "node": ">=18"
     },
-    "sideEffects": false
+    "sideEffects": false,
+    "publishConfig": {
+        "access": "public"
+    }
 }

@@ -18,6 +18,7 @@ export {
     divider,
     spacer,
     fragment,
+    absolute,
     page,
     createDocument,
     col,

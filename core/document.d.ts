@@ -1,5 +1,5 @@
 /**
- * Declarative document model builders — TypeScript Declarations.
+ * Declarative document model builders - TypeScript Declarations.
  *
  * @module core/document
  * @version 1.0.0
@@ -21,6 +21,8 @@ import type {
     DividerNode,
     SpacerNode,
     FragmentNode,
+    AbsolutePosition,
+    AbsoluteNode,
     PageNode,
     DocumentDef,
     DocumentNode,
@@ -79,6 +81,11 @@ export declare function spacer(height: number): SpacerNode;
 export declare function fragment(
     children: (DocumentNode | null | undefined)[]
 ): FragmentNode;
+
+export declare function absolute(
+    position: AbsolutePosition,
+    child: DocumentNode
+): AbsoluteNode;
 
 export declare function page(
     style:
