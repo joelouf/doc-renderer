@@ -522,9 +522,15 @@ function embedFont(writer, fontKey, font, usedGlyphs) {
  *
  * @param {import('../core/types.js').DocumentLayout} layout - Pre-computed document layout.
  * @param {Record<string, import('../core/types.js').ParsedFont>} fonts - Parsed fonts keyed by name.
+ * @param {{ printScaling?: 'none' | 'appDefault' }} [options] - Rendering options.
+ * `printScaling` controls the PDF's `/ViewerPreferences /PrintScaling` entry. `'appDefault'` (the default) omits the entry, matching pre-1.2.0 output.
+ * This is a general-purpose renderer and should not impose a print-exact opinion unasked.
+ * Pass `'none'` to opt in: compliant viewers (Acrobat, macOS Preview) will then open the print dialog at 100% instead of fit-to-page, which protects print-exact documents (e.g. compliant checks) from silent shrink.
  * @returns {Buffer} - Complete PDF file as a Node.js Buffer.
  */
-export function renderToPdf(layout, fonts) {
+export function renderToPdf(layout, fonts, options) {
+    const printScaling =
+        options?.printScaling === 'none' ? 'none' : 'appDefault';
     const writer = new PdfWriter();
 
     // Allocate IDs for catalog and pages.
@@ -624,9 +630,16 @@ export function renderToPdf(layout, fonts) {
     );
 
     // Catalog.
+    const viewerPreferencesEntry =
+        printScaling === 'none'
+            ? `/ViewerPreferences << /PrintScaling /None >>\n`
+            : '';
     writer.setObject(
         catalogId,
-        `<< /Type /Catalog\n` + `/Pages ${writer.ref(pagesId)}\n` + `>>`
+        `<< /Type /Catalog\n` +
+            `/Pages ${writer.ref(pagesId)}\n` +
+            viewerPreferencesEntry +
+            `>>`
     );
 
     return writer.toBuffer(catalogId);

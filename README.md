@@ -106,6 +106,25 @@ const pdfBuffer = renderToPdf(layout, fonts);
 fs.writeFileSync('invoice.pdf', pdfBuffer);
 ```
 
+#### Print scaling
+
+`renderToPdf` accepts an optional third `printScaling` argument for
+print-exact documents such as bank checks and pre-printed forms, where a
+"fit to page" print default would silently rescale fixed-layout content
+(e.g. the MICR line on a check) and make it unreadable by processing
+equipment. This is a general-purpose renderer used for receipts, invoices,
+and other documents where that opinion would be unwanted, so it's opt-in,
+not the default.
+
+```js
+// Default: no ViewerPreferences entry.
+renderToPdf(layout, fonts);
+renderToPdf(layout, fonts, { printScaling: 'appDefault' });
+
+// Opt in for print-exact documents: PrintScaling /None opens the print dialog at actual size in compliant viewers (Adobe Acrobat, macOS Preview) instead of fit-to-page.
+renderToPdf(layout, fonts, { printScaling: 'none' });
+```
+
 ### Render to Canvas Blobs (Browser)
 
 ```js
@@ -214,6 +233,7 @@ Both renderers consume these identically. The commands contain no backend-specif
 - **ToUnicode CMap** for searchable/selectable text
 - **Flate compression** on content and font streams (via Node.js `zlib`)
 - **No JavaScript, forms, or embedded files** - static content only
+- **Opt-in print-exact scaling** - pass `{ printScaling: 'none' }` to set `/ViewerPreferences /PrintScaling /None`, so print dialogs open at actual size instead of fit-to-page; omitted by default
 
 ## Browser Support
 
